@@ -1,28 +1,20 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Orbit Browser</title>
-<meta name="description" content="Minimal Linux browser in Rust: WebKitGTK engine, HTML-driven UI, Rust core over IPC.">
-<style>
-  :root{--bg:#0e0e12;--card:#17171e;--line:#2a2a35;--text:#e6e4f0;--dim:#8d8c99;--accent:#c0c4ee;--on:#232744}
-  @media (prefers-color-scheme: light){:root{--bg:#f4f7f1;--card:#fff;--line:#d3dccd;--text:#1a2118;--dim:#5d675a;--accent:#2f6b3c;--on:#fff}}
-  *{box-sizing:border-box;margin:0}
-  body{background:var(--bg);color:var(--text);font:16px/1.65 system-ui,"DejaVu Sans",sans-serif;display:flex;justify-content:center}
-  main{width:100%;max-width:680px;padding:10vh 24px}
-  h1{font-size:42px;font-weight:500;margin-bottom:12px}
-  p{color:var(--dim);margin-bottom:20px}
-  .btn{display:inline-block;padding:12px 22px;border-radius:10px;background:var(--accent);color:var(--on);font-weight:600;text-decoration:none}
-  h2{font-size:18px;margin:36px 0 10px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
-  pre{font:14px monospace}
-</style></head>
-<body><main>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit Browser</title>
+  <style>
+    body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+           font-family:system-ui,sans-serif; background:linear-gradient(160deg,#0b1020,#1c2f5e); color:#fff; text-align:center; padding:24px; }
+    h1 { font-size:3rem; margin:0 0 8px; }
+    p { max-width:520px; opacity:.85; line-height:1.6; }
+    a { margin-top:20px; padding:12px 24px; background:#fff; color:#0b1020; border-radius:10px; text-decoration:none; font-weight:600; }
+  </style>
+</head>
+<body>
   <h1>Orbit Browser</h1>
-  <p>A minimal desktop browser for Linux, written in Rust. WebKitGTK renders the pages, the browser interface is plain HTML and CSS, and a small Rust core connects them over a message channel.</p>
-  <a class="btn" href="https://github.com/MSaqlainkhan/Rust_Browser">View on GitHub</a>
-  <h2>Run it on Linux</h2>
-  <div class="card"><pre>git clone https://github.com/MSaqlainkhan/Rust_Browser.git
-cd Rust_Browser
-./run.sh</pre></div>
-</main></body></html>
+  <p>A fast desktop browser built with Rust, featuring Focus lock-in and Developer mode.</p>
+  <a href="https://github.com/MSaqlainkhan/Rust_Browser">Get it on GitHub</a>
+</body>
+</html>
