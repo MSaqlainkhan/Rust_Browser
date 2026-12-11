@@ -46,16 +46,17 @@ function show(){
   var t=cur(),u=t.h[t.i];
   if(u===''){$('page').style.display='none';$('page').src='about:blank';$('newtab').style.display='block';t.title='New tab'}
   else{$('newtab').style.display='none';$('page').style.display='block';
-    $('page').src='/api/proxy?url='+encodeURIComponent(u);
-    try{t.title=new URL(u).hostname}catch(e){t.title=u}}
-  drawTabs();
+    $('page').src=(u.indexOf('search:')===0)?'/api/search?q='+encodeURIComponent(u.slice(7)):'/api/proxy?url='+encodeURIComponent(u);
+    if(u.indexOf('search:')===0)t.title=u.slice(7);else{try{t.title=new URL(u).hostname}catch(e){t.title=u}}}
+  drawTabs();setAddr(u);
 }
+function setAddr(u){var d=$('toolbar').contentDocument;var i=d&&d.querySelector('input');if(i)i.value=(u.indexOf('search:')===0)?u.slice(7):u}
 function go(v){
   v=(v||'').trim(); if(!v)return;
   var u;
   if(/^https?:\/\//i.test(v))u=v;
   else if(/^[^\s]+\.[^\s]{2,}$/.test(v))u='https://'+v;
-  else u='https://www.mojeek.com/search?q='+encodeURIComponent(v);
+  else u='search:'+v;
   try{new URL(u)}catch(e){return}
   var t=cur();t.h=t.h.slice(0,t.i+1);t.h.push(u);t.i=t.h.length-1;show();
 }
