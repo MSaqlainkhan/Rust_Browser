@@ -1,4 +1,5 @@
 {
   "buildCommand": "",
-  "outputDirectory": "ui"
+  "outputDirectory": "ui",
+  "rewrites": [{ "source": "/", "destination": "/newtab.html" }]
 }
