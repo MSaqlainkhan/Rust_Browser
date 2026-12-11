@@ -26,18 +26,17 @@
   <iframe id="tabs"></iframe>
   <div id="content">
     <iframe id="newtab"></iframe>
-    <iframe id="page"></iframe>
+    <iframe id="page" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
   </div>
 </div>
 <div id="toast"></div>
 <script>
-var EMBED=/(^|\.)wikipedia\.org$/;
 var shim='<base href="/"><script>window.ipc={postMessage:function(m){parent.postMessage({ipc:String(m)},"*")}}<\/script>';
 var tabs=[{id:1,title:'New tab',h:[''],i:0}],active=1,next=2,dev=false;
 var $=function(id){return document.getElementById(id)};
 
 function toast(t){var e=$('toast');e.textContent=t;e.className='show';
-  clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},3500)}
+  clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},3000)}
 function cur(){return tabs.filter(function(t){return t.id===active})[0]}
 function frames(cb){['toolbar','sidebar','tabs','newtab'].forEach(function(n){
   var w=$(n).contentWindow; if(w&&w.document)cb(w,n)})}
@@ -46,7 +45,8 @@ function drawTabs(){var w=$('tabs').contentWindow;
 function show(){
   var t=cur(),u=t.h[t.i];
   if(u===''){$('page').style.display='none';$('page').src='about:blank';$('newtab').style.display='block';t.title='New tab'}
-  else{$('newtab').style.display='none';$('page').style.display='block';$('page').src=u;
+  else{$('newtab').style.display='none';$('page').style.display='block';
+    $('page').src='/api/proxy?url='+encodeURIComponent(u);
     try{t.title=new URL(u).hostname}catch(e){t.title=u}}
   drawTabs();
 }
@@ -55,10 +55,9 @@ function go(v){
   var u;
   if(/^https?:\/\//i.test(v))u=v;
   else if(/^[^\s]+\.[^\s]{2,}$/.test(v))u='https://'+v;
-  else{u='https://en.wikipedia.org/w/index.php?search='+encodeURIComponent(v);toast('Demo search uses Wikipedia')}
-  var host='';try{host=new URL(u).hostname}catch(e){return}
-  if(EMBED.test(host)){var t=cur();t.h=t.h.slice(0,t.i+1);t.h.push(u);t.i=t.h.length-1;show()}
-  else{window.open(u,'_blank');toast('That site blocks being shown inside another page, so it opened in a new browser tab')}
+  else u='https://html.duckduckgo.com/html/?q='+encodeURIComponent(v);
+  try{new URL(u)}catch(e){return}
+  var t=cur();t.h=t.h.slice(0,t.i+1);t.h.push(u);t.i=t.h.length-1;show();
 }
 
 ['toolbar','sidebar','tabs','newtab'].forEach(function(n){
@@ -81,7 +80,9 @@ function go(v){
 });
 
 addEventListener('message',function(e){
-  var m=e.data&&e.data.ipc; if(typeof m!=='string')return;
+  var d=e.data||{};
+  if(d.nav&&e.source===$('page').contentWindow){go(d.nav);return}
+  var m=d.ipc; if(typeof m!=='string')return;
   var t=cur();
   if(m==='dev'){
     dev=!dev;
