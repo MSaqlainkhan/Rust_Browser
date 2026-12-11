@@ -12,9 +12,10 @@
   #toolbar{grid-column:1/3;grid-row:1}
   #sidebar{grid-column:1;grid-row:2/4}
   #tabs{grid-column:2;grid-row:2}
-  #newtab{grid-column:2;grid-row:3}
+  #content{grid-column:2;grid-row:3;position:relative;min-height:0}
+  #page{display:none;background:#fff}
   #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2a2a40;color:#fff;
-    padding:10px 18px;border-radius:10px;font:14px system-ui,sans-serif;opacity:0;transition:.25s;pointer-events:none}
+    padding:10px 18px;border-radius:10px;font:14px system-ui,sans-serif;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
   #toast.show{opacity:1}
 </style>
 </head>
@@ -23,55 +24,93 @@
   <iframe id="toolbar"></iframe>
   <iframe id="sidebar"></iframe>
   <iframe id="tabs"></iframe>
-  <iframe id="newtab"></iframe>
+  <div id="content">
+    <iframe id="newtab"></iframe>
+    <iframe id="page"></iframe>
+  </div>
 </div>
 <div id="toast"></div>
 <script>
-var shim='<base href="/" target="_blank"><script>window.ipc={postMessage:function(m){parent.postMessage({ipc:String(m)},"*")}}<\/script>';
+var EMBED=/(^|\.)wikipedia\.org$/;
+var shim='<base href="/"><script>window.ipc={postMessage:function(m){parent.postMessage({ipc:String(m)},"*")}}<\/script>';
+var tabs=[{id:1,title:'New tab',h:[''],i:0}],active=1,next=2,dev=false;
+var $=function(id){return document.getElementById(id)};
+
+function toast(t){var e=$('toast');e.textContent=t;e.className='show';
+  clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},3500)}
+function cur(){return tabs.filter(function(t){return t.id===active})[0]}
+function frames(cb){['toolbar','sidebar','tabs','newtab'].forEach(function(n){
+  var w=$(n).contentWindow; if(w&&w.document)cb(w,n)})}
+function drawTabs(){var w=$('tabs').contentWindow;
+  if(w&&w.setTabs)w.setTabs(tabs.map(function(t){return {id:t.id,title:t.title}}),active)}
+function show(){
+  var t=cur(),u=t.h[t.i];
+  if(u===''){$('page').style.display='none';$('page').src='about:blank';$('newtab').style.display='block';t.title='New tab'}
+  else{$('newtab').style.display='none';$('page').style.display='block';$('page').src=u;
+    try{t.title=new URL(u).hostname}catch(e){t.title=u}}
+  drawTabs();
+}
+function go(v){
+  v=(v||'').trim(); if(!v)return;
+  var u;
+  if(/^https?:\/\//i.test(v))u=v;
+  else if(/^[^\s]+\.[^\s]{2,}$/.test(v))u='https://'+v;
+  else{u='https://en.wikipedia.org/w/index.php?search='+encodeURIComponent(v);toast('Demo search uses Wikipedia')}
+  var host='';try{host=new URL(u).hostname}catch(e){return}
+  if(EMBED.test(host)){var t=cur();t.h=t.h.slice(0,t.i+1);t.h.push(u);t.i=t.h.length-1;show()}
+  else{window.open(u,'_blank');toast('That site blocks being shown inside another page, so it opened in a new browser tab')}
+}
+
 ['toolbar','sidebar','tabs','newtab'].forEach(function(n){
+  var f=$(n);
+  f.addEventListener('load',function(){
+    if(n==='tabs')drawTabs();
+    if(n==='newtab'){
+      var d=f.contentDocument; if(!d)return;
+      d.addEventListener('submit',function(e){
+        e.preventDefault();e.stopImmediatePropagation();
+        var i=d.querySelector('input');go(i&&i.value)},true);
+      d.addEventListener('click',function(e){
+        var a=e.target.closest&&e.target.closest('a[href]'); if(!a)return;
+        e.preventDefault();go(a.href)},true);
+    }
+  });
   fetch('/'+n+'.html').then(function(r){return r.text()}).then(function(h){
-    var f=document.getElementById(n);
     f.srcdoc=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,function(x){return x+shim}):shim+h;
   });
 });
-function frames(cb){['toolbar','sidebar','tabs','newtab'].forEach(function(n){
-  var w=document.getElementById(n).contentWindow; if(w&&w.document)cb(w,n)})}
-function toast(t){var e=document.getElementById('toast');e.textContent=t;e.className='show';
-  clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},2500)}
-var dev=false;
+
 addEventListener('message',function(e){
   var m=e.data&&e.data.ipc; if(typeof m!=='string')return;
+  var t=cur();
   if(m==='dev'){
     dev=!dev;
     frames(function(w,n){
       w.document.documentElement.setAttribute('data-dev',dev?'1':'0');
       if(n==='newtab'&&w.onDev)w.onDev(dev);
     });
-    toast('Developer mode '+(dev?'on':'off')+' (demo)');
+    toast('Developer mode '+(dev?'on':'off')+' (demo only)');
   }else if(m.indexOf('lock:')===0){
-    toast('Focus lock-in for '+parseInt(m.slice(5))+' min (demo)');
+    toast('Focus lock-in for '+parseInt(m.slice(5))+' min (demo only)');
   }else if(m==='theme'){
     frames(function(w){var h=w.document.documentElement;
       h.setAttribute('data-theme',h.getAttribute('data-theme')==='light'?'dark':'light')});
-  }else{
-    console.log('Not wired in web demo:',m);
-    toast('Desktop-only feature in the web demo');
-  }
+  }else if(m.indexOf('go:')===0){go(m.slice(3));
+  }else if(m==='newtab'){tabs.push({id:next,title:'New tab',h:[''],i:0});active=next++;show();
+  }else if(m.indexOf('close:')===0){
+    var id=m.slice(6);
+    tabs=tabs.filter(function(x){return String(x.id)!==id});
+    if(!tabs.length){tabs.push({id:next,title:'New tab',h:[''],i:0});active=next++}
+    else if(!cur()){active=tabs[tabs.length-1].id}
+    show();
+  }else if(m.indexOf('tab:')===0){
+    var tid=m.slice(4);tabs.forEach(function(x){if(String(x.id)===tid)active=x.id});show();
+  }else if(m==='back'){if(t.i>0){t.i--;show()}
+  }else if(m==='fwd'){if(t.i<t.h.length-1){t.i++;show()}
+  }else if(m==='reload'){show();
+  }else if(m==='bookmark'){toast('Bookmarked (demo only, not saved)');
+  }else{toast('Desktop-only feature in the web demo')}
 });
-</script>
-<script>/*demo-search-fix*/
-(function(){
-  var f=document.getElementById('newtab');
-  f.addEventListener('load',function(){
-    var d=f.contentDocument; if(!d)return;
-    d.addEventListener('submit',function(e){
-      e.preventDefault(); e.stopImmediatePropagation();
-      var i=d.querySelector('input'); var v=((i&&i.value)||'').trim(); if(!v)return;
-      var u=/^[a-z]+:\/\//i.test(v)?v:(/^[^\s]+\.[^\s]{2,}$/.test(v)?'https://'+v:'https://duckduckgo.com/?q='+encodeURIComponent(v));
-      window.top.location.href=u;
-    },true);
-  });
-})();
 </script>
 </body>
 </html>
