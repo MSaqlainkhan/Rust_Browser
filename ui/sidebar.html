@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="orbit">
+<style>
+  :root{--bg:#0e0e12;--hover:#272733;--line:#2e2e3a;--dim:#8d8c99;--text:#e6e4f0;--accent:#c0c4ee}
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;background:var(--bg);overflow:hidden;user-select:none}
+  .rail{height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;border-right:1px solid var(--line)}
+  button{all:unset;width:38px;height:38px;display:grid;place-items:center;border-radius:10px;cursor:pointer;color:var(--dim)}
+  button:hover{background:var(--hover);color:var(--text)}
+  button.on{background:#23233a;color:var(--accent)}
+  svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .gap{flex:1}
+  html[data-theme=light]{--bg:#f4f7f1;--hover:#dbe4d5;--line:#d3dccd;--dim:#5d675a;--text:#1a2118;--accent:#2f6b3c}
+  html[data-theme=light] button.on{background:#d3e8d6}
+</style></head>
+<body><div class="rail">
+  <button class="on" title="New tab" onclick="s('newtab')"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 10h16"/></svg></button>
+  <button title="Bookmarks" onclick="s('bookmarks')"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button>
+  <button title="History" onclick="s('history')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></button>
+  <div class="gap"></div>
+  <button title="Developer mode" onclick="s('dev')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></button>
+  <button title="Settings" onclick="s('settings')"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+</div><script>var s=function(m){window.ipc.postMessage(m)}</script></body></html>
