@@ -55,7 +55,7 @@ function go(v){
   var u;
   if(/^https?:\/\//i.test(v))u=v;
   else if(/^[^\s]+\.[^\s]{2,}$/.test(v))u='https://'+v;
-  else u='https://html.duckduckgo.com/html/?q='+encodeURIComponent(v);
+  else u='https://www.mojeek.com/search?q='+encodeURIComponent(v);
   try{new URL(u)}catch(e){return}
   var t=cur();t.h=t.h.slice(0,t.i+1);t.h.push(u);t.i=t.h.length-1;show();
 }
