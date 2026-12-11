@@ -68,7 +68,7 @@ addEventListener('message',function(e){
       e.preventDefault(); e.stopImmediatePropagation();
       var i=d.querySelector('input'); var v=((i&&i.value)||'').trim(); if(!v)return;
       var u=/^[a-z]+:\/\//i.test(v)?v:(/^[^\s]+\.[^\s]{2,}$/.test(v)?'https://'+v:'https://duckduckgo.com/?q='+encodeURIComponent(v));
-      window.open(u,'_blank');
+      window.top.location.href=u;
     },true);
   });
 })();
