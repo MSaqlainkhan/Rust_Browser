@@ -70,6 +70,18 @@
 
   <div class="quote">“Discipline is choosing between what you want now and what you want most.”</div>
 </main>
+<script>/*web-demo-shim*/
+if(!window.ipc){
+  window.__devOn=false;
+  window.ipc={postMessage:function(m){
+    if(m==='dev'){
+      window.__devOn=!window.__devOn;
+      document.documentElement.setAttribute('data-dev',window.__devOn?'1':'0');
+      if(window.onDev)window.onDev(window.__devOn);
+    }
+  }};
+}
+</script>
 <script>
   var $=function(i){return document.getElementById(i)};
   function tick(){
